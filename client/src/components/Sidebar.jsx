@@ -2,7 +2,6 @@ import { Link, useLocation } from "react-router-dom"
 
 function Sidebar({ onClose }) {
   const location = useLocation()
-  const role = localStorage.getItem("role")
   const isLoggedIn = localStorage.getItem("isLoggedIn") === "true"
 
   const links = [

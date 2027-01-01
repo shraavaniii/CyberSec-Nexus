@@ -1,10 +1,11 @@
+import { requireLogin, requireAdmin, requireOwner } from "../middleware/auth.js"
 import express from "express"
 import db from "../db.js"
 
 const router = express.Router()
 
 // LOG AN ACTION
-router.post("/audit", async (req, res) => {
+router.post("/audit", requireLogin, async (req, res) => {
   try {
     const { action, detail } = req.body
     await db.query(
@@ -19,7 +20,7 @@ router.post("/audit", async (req, res) => {
 })
 
 // GET ALL AUDIT LOGS
-router.get("/audit", async (req, res) => {
+router.get("/audit", requireLogin, requireAdmin, async (req, res) => {
   try {
     const result = await db.query(
       "SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 20"

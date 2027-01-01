@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react"
 import axios from "axios"
+import BASE_URL from "../api/config"
 
 const NEWS_API_KEY = "pub_88ed07b232f2408b8835604828b21a3c"
-const BASE_URL = "https://cybersec-nexus-backend.onrender.com"
 
 function AnalystPortal() {
   const [reports, setReports] = useState([])
@@ -19,21 +19,21 @@ function AnalystPortal() {
 
   // FETCH REPORTS — admin only
   useEffect(() => {
-    if (!isAdmin) { setReportsLoading(false); return }
+    if (!isAdmin) return
     axios.get(`${BASE_URL}/api/reports`)
       .then((res) => setReports(res.data))
       .catch((err) => console.error("Reports Error:", err))
       .finally(() => setReportsLoading(false))
-  }, [])
+  }, [isAdmin])
 
   // FETCH AUDIT LOGS — admin only
   useEffect(() => {
-    if (!isAdmin) { setAuditLoading(false); return }
+    if (!isAdmin) return
     axios.get(`${BASE_URL}/api/audit`)
       .then((res) => setAuditLogs(res.data))
       .catch((err) => console.error("Audit Error:", err))
       .finally(() => setAuditLoading(false))
-  }, [])
+  }, [isAdmin])
 
   // FETCH CYBER NEWS — everyone
   useEffect(() => {

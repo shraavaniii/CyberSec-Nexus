@@ -10,7 +10,7 @@ The project was developed as an **Advanced Web Technology (AWT)** project using 
 
 ## 🚀 Live Demo
 
-**Frontend:** https://cybersec-nexus-frontend.onrender.com
+**Frontend:** https://cyber-sec-nexus.vercel.app
 
 **Backend API:** https://cybersec-nexus-backend.onrender.com
 

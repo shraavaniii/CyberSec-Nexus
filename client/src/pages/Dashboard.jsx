@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import axios from "axios"
+import BASE_URL from "../api/config"
 
 function Dashboard() {
   const [stats, setStats] = useState(null)
@@ -9,7 +10,7 @@ function Dashboard() {
 
   useEffect(() => {
     axios
-      .get(`${import.meta.env.VITE_API_URL}/api/dashboard/stats`)
+      .get(`${BASE_URL}/api/dashboard/stats`)
       .then((res) => {
         setStats(res.data)
         setLoading(false)

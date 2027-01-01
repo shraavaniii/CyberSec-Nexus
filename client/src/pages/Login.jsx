@@ -23,6 +23,7 @@ function Login() {
       localStorage.setItem("username", res.data.username)
       localStorage.setItem("email", res.data.email)
       localStorage.setItem("role", res.data.role)
+      localStorage.setItem("token", res.data.token)
       setTimeout(() => navigate("/dashboard"), 1000)
       setTimeout(() => setMessage(""), 3000)
     } catch (error) {

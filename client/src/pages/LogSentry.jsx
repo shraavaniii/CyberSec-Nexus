@@ -1,5 +1,6 @@
 import { useState } from "react"
 import axios from "axios"
+import BASE_URL from "../api/config"
 
 function LogSentry() {
   const [logs, setLogs] = useState("")
@@ -13,13 +14,18 @@ function LogSentry() {
     }
     try {
       setLoading(true)
-      const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/logs`, { logs })
-      setResults(res.data.results)
+      const res = await axios.post(`${BASE_URL}/api/logs`, { logLine: logs })
+      const analysis = res.data.analysisResult
+      setResults([{
+        type: analysis.classification,
+        color: analysis.classification === "Normal Traffic" ? "green" : "red",
+        detail: `Confidence: ${analysis.confidence} | Latency: ${analysis.latency}`
+      }])
 
       // LOG TO AUDIT
-      await axios.post(`${import.meta.env.VITE_API_URL}/api/audit`, {
+      await axios.post(`${BASE_URL}/api/audit`, {
         action: "Log Check",
-        detail: `Log analyzed → ${res.data.results[0].type}`
+        detail: `Log analyzed → ${analysis.classification}`
       })
     } catch (error) {
       console.log(error)

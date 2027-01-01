@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import Navbar from "./components/Navbar"
 import Sidebar from "./components/Sidebar"
 import ProtectedRoute from "./components/ProtectedRoute"
@@ -14,19 +14,17 @@ import Register from "./pages/Register"
 import Unauthorized from "./pages/Unauthorized"
 import NotFound from "./pages/NotFound"
 
-function Particles() {
-  const particles = useMemo(() =>
-    [...Array(30)].map((_, i) => ({
+const particles = [...Array(30)].map((_, i) => ({
       id: i,
-      size: Math.random() * 3 + 1,
-      left: Math.random() * 100,
-      duration: Math.random() * 20 + 12,
-      delay: Math.random() * 15,
-      opacity: Math.random() * 0.2 + 0.05,
-      blue: Math.random() > 0.5
-    })), []
-  )
+      size: (i * 17) % 3 + 1,
+      left: (i * 37) % 100,
+      duration: (i * 13) % 20 + 12,
+      delay: (i * 11) % 15,
+      opacity: ((i * 7) % 20 + 5) / 100,
+      blue: i % 2 === 0
+    }))
 
+function Particles() {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
       {particles.map((p) => (

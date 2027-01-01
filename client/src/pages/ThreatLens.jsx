@@ -1,5 +1,6 @@
 import { useState } from "react"
 import axios from "axios"
+import BASE_URL from "../api/config"
 
 function ThreatLens() {
   const [input, setInput] = useState("")
@@ -14,14 +15,14 @@ function ThreatLens() {
     try {
       setLoading(true)
       const res = await axios.post(
-        "https://cybersec-nexus-backend.onrender.com/api/analyze",
+        `${BASE_URL}/api/analyze`,
         { input }
       )
 
       setResult(res.data)
 
       // LOG TO AUDIT
-      await axios.post(`${import.meta.env.VITE_API_URL}/api/audit`, {
+      await axios.post(`${BASE_URL}/api/audit`, {
         action: "Threat Scan",
         detail: `Scanned: ${input} → ${res.data.message}`
       })

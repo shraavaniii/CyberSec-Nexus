@@ -1,3 +1,4 @@
+import { requireLogin, requireAdmin, requireOwner } from "../middleware/auth.js"
 import express from "express"
 import multer from "multer"
 import db from "../db.js"
@@ -8,7 +9,7 @@ const router = express.Router()
 const upload = multer({ storage: multer.memoryStorage() })
 
 // UPLOAD REPORT
-router.post("/reports", upload.single("file"), async (req, res) => {
+router.post("/reports", requireLogin, upload.single("file"), async (req, res) => {
   try {
     const { title, uploaded_by } = req.body
     const filename = req.file ? req.file.originalname : "unknown"
@@ -26,7 +27,7 @@ router.post("/reports", upload.single("file"), async (req, res) => {
 })
 
 // GET REPORTS BY USER
-router.get("/reports/my/:username", async (req, res) => {
+router.get("/reports/my/:username", requireLogin, requireOwner, async (req, res) => {
   try {
     const { username } = req.params
     const result = await db.query(
@@ -41,7 +42,7 @@ router.get("/reports/my/:username", async (req, res) => {
 })
 
 // GET ALL REPORTS
-router.get("/reports", async (req, res) => {
+router.get("/reports", requireLogin, requireAdmin, async (req, res) => {
   try {
     const result = await db.query(
       "SELECT * FROM reports ORDER BY id DESC"

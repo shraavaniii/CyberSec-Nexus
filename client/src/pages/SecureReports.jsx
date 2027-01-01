@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import axios from "axios"
+import BASE_URL from "../api/config"
 
-const BASE_URL = "https://cybersec-nexus-backend.onrender.com"
 
 function SecureReports() {
   const [title, setTitle] = useState("")
@@ -14,12 +14,7 @@ function SecureReports() {
 
   const username = localStorage.getItem("username")
 
-  // FETCH ONLY THIS USER'S REPORTS
-  useEffect(() => {
-    fetchMyReports()
-  }, [])
-
-  const fetchMyReports = async () => {
+  const fetchMyReports = useCallback(async () => {
     try {
       const res = await axios.get(`${BASE_URL}/api/reports/my/${username}`)
       setReports(res.data)
@@ -28,7 +23,23 @@ function SecureReports() {
     } finally {
       setReportsLoading(false)
     }
-  }
+  }, [username])
+
+  // FETCH ONLY THIS USER'S REPORTS
+  useEffect(() => {
+    let cancelled = false
+    axios.get(`${BASE_URL}/api/reports/my/${username}`)
+      .then((res) => {
+        if (!cancelled) setReports(res.data)
+      })
+      .catch((error) => console.log(error))
+      .finally(() => {
+        if (!cancelled) setReportsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [username])
 
   const handleUpload = async (e) => {
     e.preventDefault()

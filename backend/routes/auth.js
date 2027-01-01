@@ -1,5 +1,6 @@
 import express from "express"
 import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
 import db from "../db.js"
 
 const router = express.Router()
@@ -72,7 +73,7 @@ router.post("/register", async (req, res) => {
     sendAdminAlert(username, email)
 
     return res.json({ message: "User Registered Successfully" })
-
+    
   } catch (error) {
     console.error("Register Error:", error)
     return res.status(500).json({ message: "Server Error" })
@@ -94,8 +95,14 @@ router.post("/login", async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid Credentials" })
     }
+    const token = jwt.sign(
+      { username: user.username, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    )
     return res.json({
       message: "Login Successful",
+      token,
       username: user.username,
       email: user.email,
       role: user.role

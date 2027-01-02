@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import axios from "axios"
+import { Link } from "react-router-dom"
 import BASE_URL from "../api/config"
 
 function Dashboard() {
@@ -81,13 +82,13 @@ function Dashboard() {
             { label: "Analyze Logs", icon: "📋", path: "/logsentry", color: "rgba(0,150,255,0.1)", border: "rgba(0,150,255,0.3)" },
             { label: "Upload Report", icon: "📁", path: "/secure-reports", color: "rgba(150,0,255,0.1)", border: "rgba(150,0,255,0.3)" },
           ].map((item, i) => (
-            <a key={i} href={item.path}
+            <Link key={i} to={item.path}
               className="flex items-center gap-3 p-4 rounded-xl transition-all hover:-translate-y-1 cursor-pointer"
               style={{ background: item.color, border: `1px solid ${item.border}` }}>
               <span className="text-2xl">{item.icon}</span>
               <span className="text-white font-semibold text-sm">{item.label}</span>
               <span className="ml-auto text-blue-400">→</span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

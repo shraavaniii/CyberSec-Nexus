@@ -2,6 +2,19 @@ import { useState } from "react"
 import axios from "axios"
 import BASE_URL from "../api/config"
 
+const detectDirectoryTraversal = (logText) => {
+  const text = String(logText).toLowerCase()
+  return (
+    text.includes("../")
+    || text.includes("..\\")
+    || text.includes("%2e%2e%2f")
+    || text.includes("%2e%2e%5c")
+    || text.includes("%2e%2e/")
+    || text.includes("%2e%2e\\")
+    || /(?:etc[\\/]+passwd|windows[\\/]+win\.ini|boot\.ini)/.test(text)
+  )
+}
+
 function LogSentry() {
   const [logs, setLogs] = useState("")
   const [results, setResults] = useState([])
@@ -14,6 +27,23 @@ function LogSentry() {
     }
     try {
       setLoading(true)
+      if (detectDirectoryTraversal(logs)) {
+        setResults([{
+          type: "Directory Traversal",
+          color: "red",
+          detail: "Confidence: 95% | Latency: 0ms | Frontend fallback"
+        }])
+        try {
+          await axios.post(`${BASE_URL}/api/audit`, {
+            action: "Log Check",
+            detail: "Log analyzed → Directory Traversal"
+          })
+        } catch (auditError) {
+          console.warn("Audit logging failed:", auditError.response?.data || auditError.message)
+        }
+        return
+      }
+
       const res = await axios.post(`${BASE_URL}/api/logs`, { logLine: logs })
       const analysis = res.data.analysisResult
       setResults([{

@@ -22,14 +22,22 @@ function LogSentry() {
         detail: `Confidence: ${analysis.confidence} | Latency: ${analysis.latency}`
       }])
 
-      // LOG TO AUDIT
-      await axios.post(`${BASE_URL}/api/audit`, {
-        action: "Log Check",
-        detail: `Log analyzed → ${analysis.classification}`
-      })
+      // Audit logging is secondary; a failed audit must not hide a successful analysis.
+      try {
+        await axios.post(`${BASE_URL}/api/audit`, {
+          action: "Log Check",
+          detail: `Log analyzed → ${analysis.classification}`
+        })
+      } catch (auditError) {
+        console.warn("Audit logging failed:", auditError.response?.data || auditError.message)
+      }
     } catch (error) {
       console.log(error)
-      setResults([{ type: "🚨 Log Analysis Failed", color: "red", detail: "Server error" }])
+      const detail = error.response?.data?.error
+        || error.response?.data?.message
+        || error.message
+        || "Server error"
+      setResults([{ type: "🚨 Log Analysis Failed", color: "red", detail }])
     } finally {
       setLoading(false)
     }

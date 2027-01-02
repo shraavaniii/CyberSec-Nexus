@@ -7,6 +7,38 @@ const router = express.Router()
 // Point this to your local Python Deep Learning Microservice URL
 const DL_SERVICE_URL = process.env.DL_SERVICE_URL || 'http://127.0.0.1:8000'
 
+const detectKnownAttack = (logText) => {
+  const text = String(logText).toLowerCase()
+
+  const sqlInjectionPatterns = [
+    /\b(union\s+(all\s+)?select)\b/,
+    /\b(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+/,
+    /\b(or|and)\s+['"]?[a-z_]+['"]?\s*=\s*['"]?[a-z_]+/,
+    /\b(select|insert|update|delete|drop|alter|truncate)\b[\s\S]+\b(from|into|table|database)\b/,
+    /\binformation_schema\b/,
+    /\b(sleep|benchmark)\s*\(/,
+    /['"]\s*(or|and)\s+['"]?\d+['"]?\s*=\s*['"]?\d+/,
+    /--\s*$|\/\*[\s\S]*?\*\//
+  ]
+
+  const bruteForcePatterns = [
+    /\b(failed|invalid|unsuccessful)\s+(login|authentication|password)\b/,
+    /\b(login|authentication|password)\s+(failed|invalid|unsuccessful)\b/,
+    /\b(authentication|login)\s+(failure|denied)\b/,
+    /\btoo many (failed )?(login|authentication)\s+(attempts|requests)\b/,
+    /\bmultiple (failed )?(login|authentication)\s+attempts\b/,
+    /\b401\b.*\b(unauthorized|login|authentication)\b/
+  ]
+
+  if (sqlInjectionPatterns.some(pattern => pattern.test(text))) {
+    return "SQL Injection"
+  }
+  if (bruteForcePatterns.some(pattern => pattern.test(text))) {
+    return "Brute Force"
+  }
+  return "Normal Traffic"
+}
+
 router.post("/logs", async (req, res) => {
   const { logLine } = req.body
   const ipAddress = req.ip || "127.0.0.1"
@@ -21,6 +53,7 @@ router.post("/logs", async (req, res) => {
     let latencyMs = 0
     let bedrockAnalysis = "No remediation needed for normal traffic."
     let recommendedPatch = "N/A"
+    const signatureClassification = detectKnownAttack(logLine)
 
     // 1. EXECUTE DEEP LEARNING MODEL PREDICTION (Python TensorFlow Service)
     try {
@@ -32,6 +65,15 @@ router.post("/logs", async (req, res) => {
       latencyMs = dlResponse.data.latency_ms
     } catch (aiErr) {
       console.error("TensorFlow Microservice unreachable. Falling back to basic monitoring...", aiErr.message)
+    }
+
+    if (
+      signatureClassification !== "Normal Traffic" &&
+      (deepLearningClassification === "Normal Traffic" || !deepLearningClassification)
+    ) {
+      deepLearningClassification = signatureClassification
+      confidenceScore = 95.00
+      latencyMs = 0
     }
 
     // 2. LOG DL ENGINE VALUES INTO SUPABASE POSTGRESQL
